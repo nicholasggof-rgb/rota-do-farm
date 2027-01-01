@@ -1,6 +1,7 @@
 name = "rota-ponte"
 main = "src/ponte.js"
 compatibility_date = "2026-07-01"
+keep_vars = true
 [[durable_objects.bindings]]
 name = "SALA"
 class_name = "Sala"

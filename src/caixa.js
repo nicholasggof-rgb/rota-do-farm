@@ -23,7 +23,7 @@ export class Caixa extends DurableObject {
   }
   async fetch(req) {
     const u = new URL(req.url), q = u.pathname.slice(5), g = this.ctx.storage, ip = req.headers.get('CF-Connecting-IP') || '-';
-    if (q === 'plano') return json({ aberto: this.aberto(), preco: PRECO, dias: DIAS, teste: TESTE }); if (q === 'chave') return json({ x: (await this.chave()).pub });
+    if (q === 'plano') { const r = json({ aberto: this.aberto(), preco: PRECO, dias: DIAS, teste: TESTE }); r.headers.set('access-control-allow-origin', '*'); return r; } // o site mostra o preço if (q === 'chave') return json({ x: (await this.chave()).pub });
     if (req.method !== 'POST' || Number(req.headers.get('content-length') || 0) > 2000) return erro('Pedido inválido.'); const d = await req.json().catch(() => null);
     if (!d || !/^[0-9a-f]{32}$/.test(d.m || '')) return erro('Pedido inválido.'); if (this.freio('i' + ip, 400) || this.freio('m' + d.m, 400)) return erro('Muitos pedidos. Tente de novo daqui a pouco.', 429);
     try {
