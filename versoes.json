@@ -1,19 +1,32 @@
 {
  "baixar": {
-  "v": "0.8.0",
+  "v": "0.9.0",
   "mb": 105,
-  "sha": "aa68ecc513eb7d3021e33184c50e755a04fdbc9239bc382f4e642a78d8c6fb7e",
-  "zip": "19cea9f375793e043a925ce60ef497bdeea7f94289be5d5fd370ed7ad9d3a617",
-  "bytes": 104818259,
+  "sha": "de8de998cfb9ce78fd0f9530c9112948f4e851450c2bc4507542becddb032c89",
+  "zip": "ca80fde02443f4a24ec855c9520691560e8cba40c6a3c1ae9b757ad951be4a99",
+  "bytes": 104830984,
   "partes": [
-   "i/p0.bin?v=19cea9f375",
-   "i/p1.bin?v=19cea9f375",
-   "i/p2.bin?v=19cea9f375",
-   "i/p3.bin?v=19cea9f375"
+   "i/p0.bin?v=ca80fde024",
+   "i/p1.bin?v=ca80fde024",
+   "i/p2.bin?v=ca80fde024",
+   "i/p3.bin?v=ca80fde024"
   ],
   "url": null
  },
  "versoes": [
+  [
+   "0.9",
+   "01/01/2027",
+   [
+    "Calculadora ao vivo: trocou de pokémon, a conta muda em segundos",
+    "Compara a equipe inteira e diz quem rende mais, e em qual caça",
+    "Aviso quando o XP despenca com a conta ainda farmando",
+    "Faixa do evento, com aviso quando começa, muda ou acaba",
+    "XP hora a hora de cada conta no Painel",
+    "Aviso de versão nova e botão para contar um problema",
+    "Corrigido: conta com a janela de PvP aberta aparecia como carregando"
+   ]
+  ],
   [
    "0.8",
    "01/01/2027",
