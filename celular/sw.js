@@ -1,5 +1,5 @@
 'use strict';
-const V = 'rota-e24851f46b', BASE = ['./', 'app.css', 'app.js', 'cofre.js', 'exemplo.js', '../criaturas.js', '../cenas.js', 'icone-192.png', 'rubik-latin-400-normal.woff2', 'rubik-latin-600-normal.woff2', 'jersey-15-latin-400-normal.woff2'];
+const V = 'rota-19890c41d6', BASE = ['./', 'app.css', 'app.js', 'cofre.js', 'exemplo.js', 'vip.js', '../criaturas.js', '../cenas.js', 'icone-192.png', 'rubik-latin-400-normal.woff2', 'rubik-latin-600-normal.woff2', 'jersey-15-latin-400-normal.woff2'];
 self.addEventListener('install', (e) => e.waitUntil(caches.open(V).then((c) => c.addAll(BASE)).then(() => self.skipWaiting())));
 self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((l) => Promise.all(l.filter((k) => k.startsWith('rota-') && k !== V).map((k) => caches.delete(k)))).then(() => self.clients.claim())));
 // Primeiro a rede, para nunca ficar em versão velha. Sem internet, abre o que já tem.

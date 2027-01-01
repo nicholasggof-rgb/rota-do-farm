@@ -1,19 +1,28 @@
 {
  "baixar": {
-  "v": "0.13.0",
+  "v": "0.13.1",
   "mb": 105,
-  "sha": "27a1358bbf7f1cfea904d1d3b49dad080ecb4481091560cc607e92391087bbc0",
-  "zip": "bc8fe5b10d2d0605cb7db077ac4b223eb7374178773de86174b6d86cdd23840a",
-  "bytes": 104685967,
+  "sha": "c2bc53b539745e7f77b3c4dc19b38c760fcbee27f35f6fe1f805581ec97db15a",
+  "zip": "abe6235d1cc2f17c84be4c21b914a87c1200f61603878d3a1368c6b45953ad0e",
+  "bytes": 104684763,
   "partes": [
-   "i/p0.bin?v=bc8fe5b10d",
-   "i/p1.bin?v=bc8fe5b10d",
-   "i/p2.bin?v=bc8fe5b10d",
-   "i/p3.bin?v=bc8fe5b10d"
+   "i/p0.bin?v=abe6235d1c",
+   "i/p1.bin?v=abe6235d1c",
+   "i/p2.bin?v=abe6235d1c",
+   "i/p3.bin?v=abe6235d1c"
   ],
   "url": null
  },
  "versoes": [
+  [
+   "0.13.1",
+   "01/01/2027",
+   [
+    "No celular, com o VIP: abas novas de Mercado e PvP, com gráfico de preços, avisos e como vai o seu time",
+    "Acompanhar: escolha os itens que interessam e veja o preço deles no computador e no celular",
+    "O PvP só aponta quem derruba você depois de 4 derrotas lidas"
+   ]
+  ],
   [
    "0.13",
    "01/01/2027",
