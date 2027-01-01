@@ -2,6 +2,7 @@
 // Ela só repassa mensagens já cifradas. A chave nunca passa por aqui, então nada pode ser lido.
 import { DurableObject } from 'cloudflare:workers';
 export { Caixa } from './caixa.js';
+export { Feira } from './feira.js';
 const SITES = ['https://nicholasggof-rgb.github.io'];
 const MAX_PC = 700000, MAX_CEL = 4096, CELS = 6, GUARDA = 60 * 864e5;
 // Serviços de avisos dos navegadores. A ponte só fala com eles, e só para entregar o recado de emergência.
@@ -17,6 +18,11 @@ export default {
     const u = new URL(req.url), m = /^\/s\/([0-9a-f]{32})$/.exec(u.pathname);
     if (u.pathname === '/') return new Response('Ponte do Rota do Farm: funcionando.', { headers: { 'content-type': 'text/plain; charset=utf-8' } });
     if (/^\/vip\/[a-z]{3,8}$/.test(u.pathname)) return env.CAIXA.get(env.CAIXA.idFromName('caixa')).fetch(req);
+    if (/^\/feira\/(manda|le)$/.test(u.pathname)) { // Mercado: só com VIP pago e no prazo
+      if (req.method !== 'POST' || Number(req.headers.get('content-length') || 0) > 1800000) return new Response('{"erro":"Pedido inválido."}', { status: 400, headers: { 'content-type': 'application/json' } });
+      const t = await req.text(); let o = null; try { o = JSON.parse(t); } catch {} const q = o && (await env.CAIXA.get(env.CAIXA.idFromName('caixa')).confere(o.token)); if (!q) return new Response('{"erro":"O Mercado é uma ferramenta do VIP.","vip":false}', { status: 403, headers: { 'content-type': 'application/json' } });
+      return env.FEIRA.get(env.FEIRA.idFromName('feira')).fetch(new Request(req.url, { method: 'POST', headers: { 'x-quem': q.m, 'content-type': 'application/json' }, body: t }));
+    }
     if (!m || req.headers.get('Upgrade') !== 'websocket') return new Response('Nada aqui.', { status: 404 });
     const p = (req.headers.get('Sec-WebSocket-Protocol') || '').split(',').map((x) => x.trim());
     if (p[0] !== 'rota' || !/^(pc\.[\w-]{43}\.[\w-]{43}|cel\.[\w-]{43})$/.test(p[1] || '')) return new Response('Pedido inválido.', { status: 400 });

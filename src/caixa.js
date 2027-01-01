@@ -58,6 +58,10 @@ export class Caixa extends DurableObject {
     } catch (e) { return erro(e.message === 'mp' ? 'O Mercado Pago não respondeu. Tente de novo em um minuto.' : 'Algo deu errado aqui. Tente de novo.', 502); }
     return erro('Nada aqui.', 404);
   }
+  // Outras partes do servidor perguntam aqui se a licença é verdadeira, está no prazo e ainda é deste computador.
+  async confere(token) {
+    try { const [c, s] = String(token).split('.'), de = (t) => Uint8Array.from(atob(t.replace(/-/g, '+').replace(/_/g, '/')), (x) => x.charCodeAt(0)), { pub } = await this.chave(), k = await crypto.subtle.importKey('jwk', { kty: 'OKP', crv: 'Ed25519', x: pub }, { name: 'Ed25519' }, false, ['verify']); if (!(await crypto.subtle.verify('Ed25519', k, de(s), txt.encode(c)))) return null; const o = JSON.parse(new TextDecoder().decode(de(c))), l = o.c && (await this.ctx.storage.get('lic:' + o.c)); return l && l.ate > Date.now() && l.maq.includes(o.m) ? { m: o.m } : null; } catch { return null; }
+  }
   // Soma 30 dias uma única vez por pagamento. Renovar antes de acabar não perde os dias que restam.
   async credita(k, pg) {
     const g = this.ctx.storage; await g.transaction(async (t) => { const p = { ...(await t.get(k)), mp: pg.mp }; if (p.st === 'pago') return; const c = p.codigo || `ROTA-${sorteia(4)}-${sorteia(4)}-${sorteia(4)}`, l = (await t.get('lic:' + c)) || { ate: 0, maq: [], trocas: [], email: p.email, desde: Date.now() }; l.ate = Math.max(Date.now(), l.ate) + DIAS * DIA; l.ult = { mp: p.mp, h: Date.now() }; await t.put('lic:' + c, l); await t.put(k, { ...p, st: 'pago', codigo: c, pagoEm: Date.now() }); });
