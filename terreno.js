@@ -37,11 +37,11 @@ const mk=d=>{const b=g.createBuffer(),v=g.createVertexArray();g.bindVertexArray(
 const cam=z=>1.7*Math.sin(z*.045)+1.1*Math.sin(z*.019+1.3),calma=matchMedia('(prefers-reduced-motion:reduce)').matches;
 let W=0,H=0,t=905,dia=dia0?1:0,alvo=dia,mx=0,mxs=0,vis=true,ult=0,raf=0;
 const tam=()=>{const d=Math.min(devicePixelRatio||1,1.5);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*d;cv.height=H*d;g.viewport(0,0,cv.width,cv.height)};
-const quadro=()=>{const asp=W/H,cel=W<760,hor=cel?-.17:.04,F=cel?1.25:1.45,desl=cel?0:7;mxs+=(mx-mxs)*.06;
+const quadro=()=>{const asp=W/H,cel=W<760,hor=cel?-.17:.04,F=cel?1.25:1.45,ap=cel?1:Math.min(1,asp/1.62),desl=cel?0:7*ap;mxs+=(mx-mxs)*.06;
 const cx=(cam(t+9)+cam(t+16))/2-desl+mxs*1.1,z0=Math.floor(t/(PX*2))*PX*2,sx=cel?.45:.42;
 g.disable(g.DEPTH_TEST);g.useProgram(B.p);g.uniform1f(B.u.dia,dia);g.uniform1f(B.u.asp,asp);g.uniform1f(B.u.hor,hor);g.uniform1f(B.u.sx,sx-mxs*.02);g.uniform1f(B.u.h,H);g.uniform1f(B.u.cel,cel?1:0);g.bindVertexArray(vb);g.drawArrays(g.TRIANGLES,0,3);
 g.enable(g.DEPTH_TEST);g.clear(g.DEPTH_BUFFER_BIT);g.useProgram(A.p);for(const[k,v]of Object.entries({t,asp,F,hor,cx,z0,dia,rx:cel?.01:cv.width}))A.u[k]&&g.uniform1f(A.u[k],v);g.bindVertexArray(va);g.drawArrays(g.TRIANGLES,0,pt.length/2);
-pinos.forEach((e,i)=>{const d=(cel?[11,17,36,60]:[10.6,16,25,60])[i],l=(cel?[1.35,-1.6,6,-1.5]:[.86,.75,0,-1.3])[i],x=(cam(t+d)+l-cx)*F/asp/d,y=(-6*F)/d+hor,k=3.6*F/d*H/2;if(e.k!==k){e.k=k;e.style.setProperty('--k',k.toFixed(1)+'px')}e.style.transform=`translate(${((x+1)/2*W).toFixed(1)}px,${((1-y)/2*H).toFixed(1)}px)`;e.style.opacity=1})};
+pinos.forEach((e,i)=>{const d=(cel?[11,17,36,60]:[10.6,16,25,60])[i],l=(cel?[1.35,-1.6,6,-1.5]:[.86,.75,0,-1.3])[i]*ap,x=(cam(t+d)+l-cx)*F/asp/d,y=(-6*F)/d+hor,k=3.6*F/d*H/2;if(e.k!==k){e.k=k;e.style.setProperty('--k',k.toFixed(1)+'px')}e.style.transform=`translate(${((x+1)/2*W).toFixed(1)}px,${((1-y)/2*H).toFixed(1)}px)`;e.style.opacity=1})};
 const anda=a=>{raf=0;if(!vis||document.hidden)return;if(a-ult>30){const dt=Math.min(.08,(a-ult)/1000);ult=a;if(!calma&&(t-=dt*1.5)<20)t=905;dia+=(alvo-dia)*Math.min(1,dt*3.2);if(Math.abs(alvo-dia)<.004)dia=alvo;quadro()}if(!calma||dia!==alvo)raf=requestAnimationFrame(anda)},vai=()=>{if(!raf)raf=requestAnimationFrame(anda)};
 const ro=new ResizeObserver(()=>{tam();quadro();vai()});ro.observe(cv);const io=new IntersectionObserver(e=>{vis=e[0].isIntersecting;vai()});io.observe(cv);document.addEventListener('visibilitychange',vai);
 if(matchMedia('(hover:hover)').matches)cv.parentElement.addEventListener('pointermove',e=>{mx=e.clientX/W*2-1},{passive:true});
