@@ -21,6 +21,6 @@ $('dl').onclick=async()=>{
     const a=document.createElement('a');a.href=URL.createObjectURL(z);a.download=`Rota-do-Farm-${B.v}.zip`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000);di('Pronto. Abra o zip e dê dois cliques no instalador.');
   }catch(e){di('O download falhou no meio. Tente de novo.')}finally{b.disabled=false;$('pr').hidden=true}
 };
-// O preço só muda de "em teste" para "7 dias grátis" quando as vendas abrem.
-fetch('celular/ponte.json').then(r=>r.json()).then(p=>fetch(p.url.replace('wss:','https:')+'/vip/plano')).then(r=>r.json()).then(p=>{if(p.aberto)$('vst').textContent='7 dias grátis para testar. Pix, sem renovação automática.'}).catch(()=>{});
+// Se as vendas forem fechadas, o site avisa que o VIP está grátis.
+fetch('celular/ponte.json').then(r=>r.json()).then(p=>fetch(p.url.replace('wss:','https:')+'/vip/plano')).then(r=>r.json()).then(p=>{if(p.aberto===false)$('vst').textContent='Grátis enquanto está em teste. Você liga dentro do programa.'}).catch(()=>{});
 }
