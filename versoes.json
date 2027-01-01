@@ -1,19 +1,28 @@
 {
  "baixar": {
-  "v": "0.12.0",
+  "v": "0.13.0",
   "mb": 105,
-  "sha": "b74ebc4ffb08955a9fe0c949b9e1891128635474d33bf2a2bb5e8502f3c80b7c",
-  "zip": "5c222c0693b31a037f2d82a35b3f4b384f70d002b07af77defadb3aaa7a90f31",
-  "bytes": 104658095,
+  "sha": "27a1358bbf7f1cfea904d1d3b49dad080ecb4481091560cc607e92391087bbc0",
+  "zip": "bc8fe5b10d2d0605cb7db077ac4b223eb7374178773de86174b6d86cdd23840a",
+  "bytes": 104685967,
   "partes": [
-   "i/p0.bin?v=5c222c0693",
-   "i/p1.bin?v=5c222c0693",
-   "i/p2.bin?v=5c222c0693",
-   "i/p3.bin?v=5c222c0693"
+   "i/p0.bin?v=bc8fe5b10d",
+   "i/p1.bin?v=bc8fe5b10d",
+   "i/p2.bin?v=bc8fe5b10d",
+   "i/p3.bin?v=bc8fe5b10d"
   ],
   "url": null
  },
  "versoes": [
+  [
+   "0.13",
+   "01/01/2027",
+   [
+    "Mercado, no VIP: gráfico do preço de cada item e pokémon, quanto sobra depois das taxas e aviso no preço que você quer",
+    "Assistente de PvP, no VIP: quem mais derruba você, quem trocar no time, onde colocar cada um e quanto falta para o prêmio da semana e do mês",
+    "Menu mais limpo: saíram Telegram, Discord, senha da tela e cópia de ajustes, e o resto ficou em 4 abas"
+   ]
+  ],
   [
    "0.12",
    "01/01/2027",

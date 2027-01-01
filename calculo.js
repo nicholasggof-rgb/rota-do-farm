@@ -102,6 +102,6 @@ function projeta(c,alvo,hpd=24,fica=false,t0=Date.now()){
  return{t,h:(t-t0)/36e5,passos,L,v0,teto:alvo>TETO}}
 // Quanto cada conta demora até o mesmo nível, e quando a última chega.
 const juntas=(L,alvo,hpd)=>L.map(c=>c.nivel>=alvo?{h:0}:(x=>x&&{h:x.h,t:x.t})(projeta(c,alvo,hpd)));
-const API={juntas,VAN:V,nomes:()=>D.map(h=>h.n),carrega,acha,simular,melhores,drop,projeta,base,ficha,xpk,ouk,xpn,outNum,TN,PED,PRECO,ITENS,tipo:t=>TN[t.charCodeAt(0)-97],quantos:()=>D.length};
+const API={ef,juntas,VAN:V,nomes:()=>D.map(h=>h.n),carrega,acha,simular,melhores,drop,projeta,base,ficha,xpk,ouk,xpn,outNum,TN,PED,PRECO,ITENS,tipo:t=>TN[t.charCodeAt(0)-97],quantos:()=>D.length};
 if(typeof module!=='undefined'&&module.exports)module.exports=API;else raiz.Calculo=API;
 })(typeof self!=='undefined'?self:this);
