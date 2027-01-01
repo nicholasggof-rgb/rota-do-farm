@@ -1,8 +1,8 @@
-// Caixa do VIP: cria o Pix, confere se foi pago e assina a licença. Um lugar só, para nada ser contado duas vezes.
+// Caixa do VIP: cria o Pix ou a página de cartão do Mercado Pago, confere se foi pago e assina a licença. Um lugar só, para nada ser contado duas vezes.
 // O token do Mercado Pago fica no cofre da Cloudflare (MP_TOKEN). Sem ele as vendas ficam fechadas e o VIP segue em teste aberto.
 import { DurableObject } from 'cloudflare:workers';
 export const PRECO = 7.99, DIAS = 30, TESTE = 7, MAQUINAS = 2;
-const DIA = 864e5, b64 = (u) => btoa(String.fromCharCode(...new Uint8Array(u))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''), txt = new TextEncoder();
+const SITE = 'https://nicholasggof-rgb.github.io/rota-do-farm/', DIA = 864e5, b64 = (u) => btoa(String.fromCharCode(...new Uint8Array(u))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''), txt = new TextEncoder();
 const json = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } }), erro = (t, s = 400) => json({ erro: t }, s);
 const LETRAS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', sorteia = (n) => [...crypto.getRandomValues(new Uint8Array(n))].map((x) => LETRAS[x % 32]).join('');
 const limpaCodigo = (t) => { const m = /^(?:ROTA)?([A-HJ-NP-Z2-9]{12})$/.exec(String(t || '').toUpperCase().replace(/[^A-Z0-9]/g, '')); return m ? `ROTA-${m[1].match(/.{4}/g).join('-')}` : null; };
@@ -23,7 +23,8 @@ export class Caixa extends DurableObject {
   }
   async fetch(req) {
     const u = new URL(req.url), q = u.pathname.slice(5), g = this.ctx.storage, ip = req.headers.get('CF-Connecting-IP') || '-';
-    if (q === 'plano') { const r = json({ aberto: this.aberto(), preco: PRECO, dias: DIAS, teste: TESTE }); r.headers.set('access-control-allow-origin', '*'); return r; } // o site mostra o preço if (q === 'chave') return json({ x: (await this.chave()).pub });
+    if (q === 'plano') { const r = json({ aberto: this.aberto(), preco: PRECO, dias: DIAS, teste: TESTE }); r.headers.set('access-control-allow-origin', '*'); return r; }
+    if (q === 'chave') return json({ x: (await this.chave()).pub });
     if (req.method !== 'POST' || Number(req.headers.get('content-length') || 0) > 2000) return erro('Pedido inválido.'); const d = await req.json().catch(() => null);
     if (!d || !/^[0-9a-f]{32}$/.test(d.m || '')) return erro('Pedido inválido.'); if (this.freio('i' + ip, 400) || this.freio('m' + d.m, 400)) return erro('Muitos pedidos. Tente de novo daqui a pouco.', 429);
     try {
@@ -36,9 +37,18 @@ export class Caixa extends DurableObject {
         const ref = crypto.randomUUID(), p = await this.mp('/v1/payments', { method: 'POST', headers: { 'X-Idempotency-Key': ref }, body: JSON.stringify({ transaction_amount: PRECO, description: `Rota do Farm VIP, ${DIAS} dias`, payment_method_id: 'pix', external_reference: ref, payer: { email }, date_of_expiration: new Date(Date.now() + 36e5).toISOString().replace('Z', '+00:00') }) }), t = p.point_of_interaction?.transaction_data;
         if (!p.id || !t?.qr_code) throw new Error('mp'); await g.put('pg:' + ref, { mp: String(p.id), m: d.m, email, codigo, h: Date.now(), st: 'esperando' }); return json({ id: ref, copia: t.qr_code, ate: Date.now() + 36e5, preco: PRECO });
       }
+      if (q === 'cartao') { // o cartão é digitado na página do Mercado Pago, nunca aqui nem no programa
+        if (!this.aberto()) return erro('As vendas ainda não abriram.'); if (this.freio('p' + d.m, 12) || this.freio('q' + ip, 20)) return erro('Muitos pagamentos abertos. Espere um pouco.', 429);
+        const codigo = d.codigo ? limpaCodigo(d.codigo) : null; if (d.codigo && !(codigo && (await g.get('lic:' + codigo)))) return erro('Não achei esse código de VIP.');
+        const ref = crypto.randomUUID(), fim = Date.now() + 36e5, volta = SITE + 'pago.html', p = await this.mp('/checkout/preferences', { method: 'POST', headers: { 'X-Idempotency-Key': ref }, body: JSON.stringify({ items: [{ id: 'vip30', title: `Rota do Farm VIP, ${DIAS} dias`, quantity: 1, unit_price: PRECO, currency_id: 'BRL' }], external_reference: ref, statement_descriptor: 'ROTADOFARM', payment_methods: { excluded_payment_types: [{ id: 'ticket' }, { id: 'atm' }, { id: 'bank_transfer' }], installments: 1 }, back_urls: { success: volta, pending: volta, failure: volta }, auto_return: 'approved', expires: true, expiration_date_to: new Date(fim).toISOString().replace('Z', '+00:00') }) });
+        if (!/^https:\/\/www\.mercadopago\.com(\.br)?\//.test(p.init_point || '')) throw new Error('mp'); await g.put('pg:' + ref, { mp: null, tipo: 'cartao', m: d.m, codigo, h: Date.now(), st: 'esperando' }); return json({ id: ref, link: p.init_point, ate: fim, preco: PRECO });
+      }
       if (q === 'estado') {
         const k = 'pg:' + String(d.id).slice(0, 40), pg = await g.get(k); if (!pg || pg.m !== d.m) return erro('Não achei esse pagamento.', 404);
-        if (pg.st !== 'pago') { const p = await this.mp('/v1/payments/' + pg.mp); if (p.status !== 'approved') return json({ st: ['cancelled', 'rejected', 'expired'].includes(p.status) ? 'vencido' : 'esperando' }); if (p.external_reference !== d.id || !(p.transaction_amount >= PRECO - 0.001) || (p.currency_id && p.currency_id !== 'BRL')) return erro('O pagamento não confere.'); await this.credita(k, pg); }
+        if (pg.st !== 'pago') {
+          // No cartão a pessoa pode tentar mais de uma vez: vale a tentativa aprovada, senão a mais nova.
+          let p; if (pg.tipo === 'cartao') { const r = await this.mp(`/v1/payments/search?sort=date_created&criteria=desc&external_reference=${d.id}`), l = (Array.isArray(r) ? r[0]?.results : r.results) || []; p = l.find((x) => x.status === 'approved') || l[0]; if (!p) return json({ st: 'esperando' }); if (p.status !== 'approved') return json({ st: ['in_process', 'pending', 'authorized'].includes(p.status) ? 'analise' : 'recusado' }); pg.mp = String(p.id); await g.put(k, pg); } else p = await this.mp('/v1/payments/' + pg.mp);
+          if (p.status !== 'approved') return json({ st: ['cancelled', 'rejected', 'expired'].includes(p.status) ? 'vencido' : 'esperando' }); if (p.external_reference !== d.id || !(Number(p.transaction_amount) >= PRECO - 0.001) || (p.currency_id && p.currency_id !== 'BRL')) return erro('O pagamento não confere.'); await this.credita(k, pg); }
         const c = (await g.get(k)).codigo; return json({ st: 'pago', ...(await this.entra(c, d.m)) });
       }
       if (q === 'entra' || q === 'renova') {
