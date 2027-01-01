@@ -1,19 +1,30 @@
 {
  "baixar": {
-  "v": "0.7.0",
+  "v": "0.8.0",
   "mb": 105,
-  "sha": "c4a711cb8ac46ee2869259cd0aba1f7abc8710b6b79b73b5a112685483421ae9",
-  "zip": "b6430a3e8ee6e8f091821715835c45381b3fdc8036569d5ca5c12a1850721575",
-  "bytes": 104802824,
+  "sha": "aa68ecc513eb7d3021e33184c50e755a04fdbc9239bc382f4e642a78d8c6fb7e",
+  "zip": "19cea9f375793e043a925ce60ef497bdeea7f94289be5d5fd370ed7ad9d3a617",
+  "bytes": 104818259,
   "partes": [
-   "i/p0.bin?v=b6430a3e8e",
-   "i/p1.bin?v=b6430a3e8e",
-   "i/p2.bin?v=b6430a3e8e",
-   "i/p3.bin?v=b6430a3e8e"
+   "i/p0.bin?v=19cea9f375",
+   "i/p1.bin?v=19cea9f375",
+   "i/p2.bin?v=19cea9f375",
+   "i/p3.bin?v=19cea9f375"
   ],
   "url": null
  },
  "versoes": [
+  [
+   "0.8",
+   "01/01/2027",
+   [
+    "Modo Fluido: só a conta em uso desenha sem parar, e as outras acordam quando o mouse passa",
+    "A conta em uso ganha prioridade no Windows",
+    "Bolas e poções das contas escondidas se atualizam a cada 5 minutos",
+    "O nome da janela mostra quantas contas estão farmando e o nível de cada uma",
+    "Aviso quando o Windows está segurando o processador para economizar energia"
+   ]
+  ],
   [
    "0.7",
    "31/12/2026",
