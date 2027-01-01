@@ -1,19 +1,31 @@
 {
  "baixar": {
-  "v": "0.11.0",
+  "v": "0.12.0",
   "mb": 105,
-  "sha": "23b140c988ba1945f222d29fa16c1cea9decdc9bbbec2966421a4c6b55e77e96",
-  "zip": "9c0fa900461147f56cbeaf52ebee36aab47b3e97b8e7b9496644598bd24b9f7f",
-  "bytes": 104685420,
+  "sha": "b74ebc4ffb08955a9fe0c949b9e1891128635474d33bf2a2bb5e8502f3c80b7c",
+  "zip": "5c222c0693b31a037f2d82a35b3f4b384f70d002b07af77defadb3aaa7a90f31",
+  "bytes": 104658095,
   "partes": [
-   "i/p0.bin?v=9c0fa90046",
-   "i/p1.bin?v=9c0fa90046",
-   "i/p2.bin?v=9c0fa90046",
-   "i/p3.bin?v=9c0fa90046"
+   "i/p0.bin?v=5c222c0693",
+   "i/p1.bin?v=5c222c0693",
+   "i/p2.bin?v=5c222c0693",
+   "i/p3.bin?v=5c222c0693"
   ],
   "url": null
  },
  "versoes": [
+  [
+   "0.12",
+   "01/01/2027",
+   [
+    "As 4 telas ao vivo, juntas, no celular",
+    "VIP com Pix ou cartão",
+    "Meu VIP mostra tudo que ele faz e como está agora",
+    "Aba VIP nova, com os motivos e o que ele teria avisado na sua conta",
+    "A página do celular se atualiza sozinha",
+    "Site com mais movimento"
+   ]
+  ],
   [
    "0.11",
    "01/01/2027",

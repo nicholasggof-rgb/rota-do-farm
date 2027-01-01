@@ -83,9 +83,9 @@ function detalhe(c) {
   const h = c.hj || {}, rep = /^ligada/i.test(c.rep || ''), d = (v) => (v != null && !rep ? `, dá para ${tempo(v * 36e5)}` : '');
   const L = [['Situação', ROT[c.st] || c.st], ['Caçando', c.ca], ['Pokémon em uso', c.pk], ['Próximo nível', c.px != null ? tempo(c.px * 36e5) : null], ['XP por hora', c.xh ? curto(c.xh) : null], ['XP hoje', h.xp ? curto(h.xp) : null], ['Níveis hoje', h.niveis || null], ['Ouro', c.ou != null ? `${curto(c.ou)}${h.ouro ? ` (${h.ouro > 0 ? '+' : ''}${curto(h.ouro)} hoje)` : ''}` : null], ['Bolas', c.bo != null ? nf(c.bo) + d(c.pb) : null], ['Poções', c.po != null ? nf(c.po) + d(c.pp) : null], ['Repor itens', c.rep ? (rep ? 'ligado' : c.rep) : null], ['Revives', c.rv != null ? nf(c.rv) : null], ['PvP', c.rk ? `${c.rk.liga}, ${nf(c.rk.pr)} PR` : null], ...Object.entries(c.pd || {}).map(([a, b]) => [a, nf(b)])];
   const f = foto[c.id], vivo = rede === 'vivo' || exemplo;
-  return [el('div', { class: 'topo' }, el('button', { class: 'fraco', on: () => { aberta = null; mostra(); } }, 'Voltar'), el('h2', {}, c.n)),
+  return [el('div', { class: 'topo' }, el('button', { class: 'fraco', on: () => { aberta = null; vivoDe = null; mostra(); } }, 'Voltar'), el('h2', {}, c.n)),
     c.st !== 'farmando' ? el('p', { class: 'faixa mal' }, el('b', {}, ROT[c.st] || c.st), c.de ? ` há ${tempo(agora() - c.de)}.` : '.', c.st === 'pausada' ? ' Ela está aberta em outro lugar. Se for você jogando, está tudo certo.' : '') : null,
-    f ? el('div', { class: 'fv' + (f.zoom ? ' zoom' : ''), on: () => { f.zoom = !f.zoom; mostra(); } }, el('img', { class: 'foto', src: f.u, alt: `Tela de ${c.n}` })) : null, f ? el('p', { class: 'soft' }, vivoDe === c.id ? 'Ao vivo, com alguns segundos de atraso. Toque na tela para ampliar.' : `Foto de ${new Date(f.h).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}. Toque nela para ampliar.`) : null,
+    exemplo && vivoDe === c.id && cenas ? cenas[c.id] : f ? el('div', { class: 'fv' + (f.zoom ? ' zoom' : ''), on: () => { f.zoom = !f.zoom; mostra(); } }, el('img', { class: 'foto', src: f.u, alt: `Tela de ${c.n}` })) : null, f ? el('p', { class: 'soft' }, vivoDe === c.id ? 'Ao vivo, com alguns segundos de atraso. Toque na tela para ampliar.' : `Foto de ${new Date(f.h).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}. Toque nela para ampliar.`) : null,
     el('div', { class: 'bts' }, c.st === 'desligada' ? null : [el('button', { class: 'pri', disabled: !vivo || (!!pedindo && !vivoDe), on: () => aoVivo(c) }, vivoDe === c.id ? 'Parar' : 'Ver ao vivo'), el('button', { disabled: !vivo || !!pedindo || !!vivoDe, on: () => pegaFoto(c) }, pedindo === 'foto' ? 'Buscando...' : 'Só uma foto')],
       null),
     E.cmd ? controle(c, vivo) : null,
@@ -95,10 +95,27 @@ function detalhe(c) {
 }
 let vivoDe = null;
 async function aoVivo(c) {
-  if (vivoDe === c.id) { vivoDe = null; mostra(); return; } vivoDe = c.id; mostra(); let ruim = 0;
+  if (vivoDe === c.id) { vivoDe = null; mostra(); return; } vivoDe = c.id; if (exemplo) { await ligaCenas(); marca = ''; return mostra(); } mostra(); let ruim = 0;
   while (vivoDe === c.id && aberta === c.id && pag === 'contas' && !document.hidden && ruim < 3) { const t = Date.now(), o = await pede('foto', { c: c.id }); if (vivoDe !== c.id) break; if (o?.jpg) { foto[c.id] = { ...foto[c.id], u: 'data:image/jpeg;base64,' + o.jpg, h: Date.now() }; ruim = 0; const i = document.querySelector('.foto'); if (i) i.src = foto[c.id].u; else mostra(); } else ruim++; if (exemplo) break; await new Promise((r) => setTimeout(r, Math.max(300, 2600 - (Date.now() - t)))); }
   if (vivoDe === c.id) { vivoDe = null; mostra(); }
 }
+// As telas de todas as contas juntas. Para sozinha depois de 10 minutos, para não gastar internet à toa.
+let mosaico = false, mosaicoAte = 0, telas = {}, cenas = null, tCena = null, luz = null;
+const ligaCenas = async () => { // no exemplo, cenas desenhadas no lugar das telas
+  if (!self.Cenas) await new Promise((ok) => { const s = document.createElement('script'); s.src = '../cenas.js'; s.onload = s.onerror = ok; document.head.append(s); }); if (!self.Cenas || cenas) return; await Cenas.pronto;
+  cenas = Object.fromEntries(E.contas.map((c, i) => { const k = el('canvas', { class: 'foto', width: Cenas.LW, height: Cenas.LH, role: 'img', 'aria-label': `Tela de ${c.n}` }); Cenas.pinta(Cenas.N[i], i, k); return [c.id, k]; }));
+  clearInterval(tCena); tCena = setInterval(() => { if (document.hidden || !(mosaico || vivoDe)) return; E.contas.forEach((c, i) => { if (c.st !== 'farmando') return; Cenas.passo(Cenas.N[i]); Cenas.pinta(Cenas.N[i], i, cenas[c.id]); }); }, 85);
+};
+async function verTodas() {
+  mosaico = true; mosaicoAte = Date.now() + 6e5; mostra(); scrollTo(0, 0); if (exemplo) { await ligaCenas(); marca = ''; return mostra(); } try { luz = await navigator.wakeLock?.request('screen'); } catch {} let ruim = 0;
+  while (mosaico && pag === 'contas' && !aberta && !document.hidden && ruim < 3 && Date.now() < mosaicoAte) {
+    const t = Date.now(), o = await pede('telas'); if (!mosaico) break; if (o?.t) { ruim = 0; for (const [id, j] of Object.entries(o.t)) { const u = URL.createObjectURL(new Blob([Uint8Array.from(atob(j), (x) => x.charCodeAt(0))], { type: 'image/jpeg' })), v = telas[id]; telas[id] = u; const i = document.querySelector(`[data-tela="${id}"]`); if (i) { i.src = u; i.hidden = false; } if (v) setTimeout(() => URL.revokeObjectURL(v), 3000); } mostra(); } else ruim++;
+    await new Promise((r) => setTimeout(r, Math.max(400, 3000 - (Date.now() - t))));
+  }
+  paraTodas();
+}
+function paraTodas() { mosaico = false; luz?.release?.().catch(() => {}); luz = null; if (!aberta) mostra(); }
+const grade = () => [el('div', { class: 'topo' }, el('button', { class: 'fraco', on: paraTodas }, 'Voltar'), el('h2', {}, 'Ao vivo')), el('div', { class: 'mos' }, E.contas.map((c) => el('button', { class: 'mo ' + (c.st in ROT ? c.st : ''), on: () => { mosaico = false; aberta = c.id; mostra(); scrollTo(0, 0); if (c.st === 'farmando') aoVivo(c); } }, el('span', { class: 'lin' }, el('span', { class: 'nm' }, el('i'), c.n), el('span', { class: 'soft' }, c.nv ? `Nível ${nf(c.nv)}` : '')), cenas?.[c.id] || el('img', { class: 'foto', 'data-tela': c.id, src: telas[c.id], hidden: !telas[c.id], alt: `Tela de ${c.n}` }), !cenas && !telas[c.id] ? el('span', { class: 'esperaT' }, c.st === 'desligada' ? 'Desligada' : 'Abrindo a tela...') : null, c.st !== 'farmando' ? el('span', { class: 'med' }, ROT[c.st] || c.st) : null))), el('p', { class: 'soft' }, 'Atualiza a cada 3 segundos. Toque em uma tela para ver maior. Para sozinho depois de 10 minutos.')];
 async function pegaFoto(c) { if (pedindo) return; pedindo = 'foto'; mostra(); const o = await pede('foto', { c: c.id }); pedindo = null; if (o?.jpg) foto[c.id] = { u: 'data:image/jpeg;base64,' + o.jpg, h: Date.now() }; else if (o) recado(o.erro || 'Não consegui a foto agora.'); mostra(); }
 const hm = (h) => new Date(h + desvio).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
 const nomeDia = (h) => { const a = new Date(h + desvio).toDateString(); return a === new Date().toDateString() ? 'Hoje' : a === new Date(Date.now() - 864e5).toDateString() ? 'Ontem' : new Date(h + desvio).toLocaleDateString('pt-BR', { day: 'numeric', month: 'long' }); };
@@ -184,7 +201,7 @@ function mostra() {
   const al = estado(); $('nav').hidden = !E; $('eng').hidden = !E; $('eng').setAttribute('aria-pressed', String(pag === 'mais')); for (const b of $('nav').children) b.dataset.p === pag ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current');
   if (!E) { $('tela').replaceChildren(el('div', { class: 'boas' }, el('div', { class: 'bichos' }, el('img', { src: CRI.esp, alt: '' })), al || el('p', {}, 'Buscando suas contas...'), rede === 'trocou' || rede === 'semSala' ? el('button', { class: 'fraco', on: () => sai(false) }, 'Usar outro código') : null)); marca = ''; return; }
   const c = aberta && E.contas.find((x) => x.id === aberta), n = E.contas.filter((x) => x.st === 'farmando').length;
-  const fora1 = E.contas.filter((x) => x.st !== 'farmando' && !x.lv).length, t = pag === 'contas' ? (c ? detalhe(c) : [evento(), visto ? null : desde(), el('p', { class: 'lin' }, el('b', {}, `${n} de ${E.contas.length} farmando`), el('span', { class: 'xh' }, `${curto(E.contas.reduce((a, x) => a + num(x.xh), 0))} de XP/h`)), fora1 && E.cmd ? el('button', { class: 'pri', disabled: rede !== 'vivo' || !!pedindo, on: () => manda('todas') }, pedindo === 'todas' ? 'Reabrindo...' : fora1 === 1 ? 'Reabrir a que parou' : `Reabrir as ${fora1} que pararam`) : null, el('div', { id: 'lista' }, E.contas.map(cartao)), E.contas.length ? null : el('p', {}, 'Nenhuma conta no programa ainda.')]) : pag === 'painel' ? [evento(), hoje(), horas(E.contas.reduce((a, x) => a.map((v, i) => v + num(x.hr?.[i])), Array(24).fill(0)), 'XP de todas as contas'), comparo(), semana(), mes(), ...drops()] : PAG[pag] ? PAG[pag]() : avisos();
+  const fora1 = E.contas.filter((x) => x.st !== 'farmando' && !x.lv).length, t = pag === 'contas' ? (c ? detalhe(c) : mosaico ? grade() : [evento(), visto ? null : desde(), el('p', { class: 'lin' }, el('b', {}, `${n} de ${E.contas.length} farmando`), el('span', { class: 'xh' }, `${curto(E.contas.reduce((a, x) => a + num(x.xh), 0))} de XP/h`)), fora1 && E.cmd ? el('button', { class: 'pri', disabled: rede !== 'vivo' || !!pedindo, on: () => manda('todas') }, pedindo === 'todas' ? 'Reabrindo...' : fora1 === 1 ? 'Reabrir a que parou' : `Reabrir as ${fora1} que pararam`) : null, E.contas.length && rede === 'vivo' ? el('button', { class: 'vivoT', on: verTodas }, el('i'), E.contas.length > 1 ? `Ver as ${E.contas.length} telas ao vivo` : 'Ver a tela ao vivo') : null, el('div', { id: 'lista' }, E.contas.map(cartao)), E.contas.length ? null : el('p', {}, 'Nenhuma conta no programa ainda.')]) : pag === 'painel' ? [evento(), hoje(), horas(E.contas.reduce((a, x) => a.map((v, i) => v + num(x.hr?.[i])), Array(24).fill(0)), 'XP de todas as contas'), comparo(), semana(), mes(), ...drops()] : PAG[pag] ? PAG[pag]() : avisos();
   // Só mexe na tela se algo mudou: a rolagem e o toque não engasgam.
   const novo = el('div', {}, [al, t]), m = pag + aberta + novo.innerHTML; if (m === marca) return; marca = m; const sx = document.querySelector('.fv')?.scrollLeft; $('tela').replaceChildren(...novo.childNodes); if (sx && $('tela').querySelector('.fv')) $('tela').querySelector('.fv').scrollLeft = sx;
 }
@@ -194,10 +211,15 @@ $('nav').addEventListener('click', async (e) => { const p = e.target.closest('bu
 function entra(k) { vez++; chave = k; cofre = null; E = null; exemplo = false; rede = 'abrindo'; guarda.poe('rota-chave', k); if (IOS && !APP) history.replaceState(null, '', '#' + k); else history.replaceState(null, '', location.pathname); mostra(); conecta(); }
 addEventListener('hashchange', () => { const k = leChave(location.hash); if (k && k !== chave) entra(k); });
 setInterval(() => { if (!document.hidden && E) mostraJa(); }, 15000);
-if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});
+// Versão nova: procura ao abrir, ao voltar para a página e a cada 15 minutos. Achou, recarrega sozinha, sem interromper quem está digitando.
+if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+  const S = navigator.serviceWorker, tinha = !!S.controller; let nova = false, reg = null; const ocupado = () => /INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName || ''), troca = () => { if (nova && !ocupado()) location.reload(); };
+  S.addEventListener('controllerchange', () => { if (!tinha || nova) return; nova = true; troca(); }); document.addEventListener('focusout', () => setTimeout(troca, 400));
+  S.register('sw.js').then((r) => { reg = r; r.update().catch(() => {}); }).catch(() => {}); const ve = () => { if (!document.hidden) { troca(); reg?.update().catch(() => {}); } }; document.addEventListener('visibilitychange', ve); setInterval(ve, 9e5);
+}
 {
   // O endereço da tela inicial do iPhone guarda o código antigo para sempre: ele só vale na primeira vez.
   const hs = leChave(location.hash), k = hs && !(APP && guarda.le('rota-ini') === hs && guarda.le('rota-chave')) ? hs : guarda.le('rota-chave'); if (hs) guarda.poe('rota-ini', hs);
-  if (location.hash === '#exemplo') { exemplo = true; E = EXEMPLO; rede = 'vivo'; mostra(); }
+  if (/^#exemplo(-vivo)?$/.test(location.hash)) { exemplo = true; E = EXEMPLO; rede = 'vivo'; mostra(); if (location.hash === '#exemplo-vivo') verTodas(); }
   else if (k) { const igual = k === guarda.le('rota-chave'), u = igual && guarda.le('rota-ult'); entra(k); if (u) try { const j = JSON.parse(u); if (!E) { E = j.E; desvio = j.q - j.E.h; mostra(); } } catch {} } else mostra();
 }
