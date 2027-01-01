@@ -1,19 +1,29 @@
 {
  "baixar": {
-  "v": "0.9.0",
+  "v": "0.10.0",
   "mb": 105,
-  "sha": "de8de998cfb9ce78fd0f9530c9112948f4e851450c2bc4507542becddb032c89",
-  "zip": "ca80fde02443f4a24ec855c9520691560e8cba40c6a3c1ae9b757ad951be4a99",
-  "bytes": 104830984,
+  "sha": "2ec48424e050f608c1d2fdc110c375b6c84ea090471cb68db91e4236db66a689",
+  "zip": "22d22ba1c76b6645585535352a1df78634a84c4b664e3ab2ca51e76e22a65ec6",
+  "bytes": 104877608,
   "partes": [
-   "i/p0.bin?v=ca80fde024",
-   "i/p1.bin?v=ca80fde024",
-   "i/p2.bin?v=ca80fde024",
-   "i/p3.bin?v=ca80fde024"
+   "i/p0.bin?v=22d22ba1c7",
+   "i/p1.bin?v=22d22ba1c7",
+   "i/p2.bin?v=22d22ba1c7",
+   "i/p3.bin?v=22d22ba1c7"
   ],
   "url": null
  },
  "versoes": [
+  [
+   "0.10",
+   "01/01/2027",
+   [
+    "Página do celular: contas, Painel, drops e a tela de cada conta, de qualquer lugar",
+    "Avisos direto no celular, sem precisar do Telegram",
+    "Reabrir uma conta ou marcar “Vou jogar” pelo celular",
+    "Corrigido: às vezes a Calculadora não lia o tipo do dia"
+   ]
+  ],
   [
    "0.9",
    "01/01/2027",
