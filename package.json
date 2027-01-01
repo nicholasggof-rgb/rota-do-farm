@@ -1,0 +1,1 @@
+{"name":"rota-ponte","private":true,"scripts":{"deploy":"wrangler deploy"},"devDependencies":{"wrangler":"4.100.0"}}

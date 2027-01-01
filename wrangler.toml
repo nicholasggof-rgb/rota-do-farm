@@ -1,0 +1,12 @@
+name = "rota-ponte"
+main = "src/ponte.js"
+compatibility_date = "2026-07-01"
+[[durable_objects.bindings]]
+name = "SALA"
+class_name = "Sala"
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Sala"]
+# Sem registro de acessos: a ponte não precisa saber quem passou.
+[observability]
+enabled = false
