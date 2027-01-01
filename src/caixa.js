@@ -1,0 +1,63 @@
+// Caixa do VIP: cria o Pix, confere se foi pago e assina a licença. Um lugar só, para nada ser contado duas vezes.
+// O token do Mercado Pago fica no cofre da Cloudflare (MP_TOKEN). Sem ele as vendas ficam fechadas e o VIP segue em teste aberto.
+import { DurableObject } from 'cloudflare:workers';
+export const PRECO = 7.99, DIAS = 30, TESTE = 7, MAQUINAS = 2;
+const DIA = 864e5, b64 = (u) => btoa(String.fromCharCode(...new Uint8Array(u))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''), txt = new TextEncoder();
+const json = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } }), erro = (t, s = 400) => json({ erro: t }, s);
+const LETRAS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', sorteia = (n) => [...crypto.getRandomValues(new Uint8Array(n))].map((x) => LETRAS[x % 32]).join('');
+const limpaCodigo = (t) => { const m = /^(?:ROTA)?([A-HJ-NP-Z2-9]{12})$/.exec(String(t || '').toUpperCase().replace(/[^A-Z0-9]/g, '')); return m ? `ROTA-${m[1].match(/.{4}/g).join('-')}` : null; };
+
+export class Caixa extends DurableObject {
+  aberto() { return !!this.env.MP_TOKEN; }
+  async chave() {
+    if (this.par) return this.par; const g = this.ctx.storage; let k = await g.get('chave');
+    if (!k) { const p = await crypto.subtle.generateKey({ name: 'Ed25519' }, true, ['sign', 'verify']); k = { pri: await crypto.subtle.exportKey('jwk', p.privateKey), pub: (await crypto.subtle.exportKey('jwk', p.publicKey)).x }; await g.put('chave', k); }
+    return (this.par = { pub: k.pub, pri: await crypto.subtle.importKey('jwk', k.pri, { name: 'Ed25519' }, false, ['sign']) });
+  }
+  async assina(o) { const c = b64(txt.encode(JSON.stringify({ ...o, em: Date.now() }))), { pri } = await this.chave(); return `${c}.${b64(await crypto.subtle.sign('Ed25519', pri, txt.encode(c)))}`; }
+  // Freio simples por endereço e por computador, guardado só na memória.
+  freio(k, max) { const q = Math.floor(Date.now() / 36e5); if (this.fq !== q) { this.fq = q; this.fm = new Map(); } const n = (this.fm.get(k) || 0) + 1; this.fm.set(k, n); return n > max; }
+  async mp(caminho, op = {}) {
+    const r = await fetch((this.env.MP_URL || 'https://api.mercadopago.com') + caminho, { ...op, headers: { Authorization: `Bearer ${this.env.MP_TOKEN}`, 'content-type': 'application/json', accept: 'application/json', ...op.headers } }), j = await r.json().catch(() => null);
+    if (!r.ok || !j) { console.log('mercado pago', r.status); throw new Error('mp'); } return j;
+  }
+  async fetch(req) {
+    const u = new URL(req.url), q = u.pathname.slice(5), g = this.ctx.storage, ip = req.headers.get('CF-Connecting-IP') || '-';
+    if (q === 'plano') return json({ aberto: this.aberto(), preco: PRECO, dias: DIAS, teste: TESTE }); if (q === 'chave') return json({ x: (await this.chave()).pub });
+    if (req.method !== 'POST' || Number(req.headers.get('content-length') || 0) > 2000) return erro('Pedido inválido.'); const d = await req.json().catch(() => null);
+    if (!d || !/^[0-9a-f]{32}$/.test(d.m || '')) return erro('Pedido inválido.'); if (this.freio('i' + ip, 400) || this.freio('m' + d.m, 400)) return erro('Muitos pedidos. Tente de novo daqui a pouco.', 429);
+    try {
+      if (q === 'teste') { // 7 dias, uma vez por computador
+        let t = await g.get('teste:' + d.m); if (!t) { if (this.freio('t' + ip, 8)) return erro('Muitos testes desta internet. Tente mais tarde.', 429); t = { ate: Date.now() + TESTE * DIA }; await g.put('teste:' + d.m, t); } return json({ token: await this.assina({ k: 'teste', m: d.m, ate: t.ate }), ate: t.ate });
+      }
+      if (q === 'pix') {
+        if (!this.aberto()) return erro('As vendas ainda não abriram.'); const email = String(d.email || '').trim().toLowerCase(); if (!/^[^\s@]{1,64}@[^\s@]{1,190}\.[a-z]{2,}$/.test(email)) return erro('Confira o e-mail.'); if (this.freio('p' + d.m, 12) || this.freio('q' + ip, 20)) return erro('Muitos códigos Pix gerados. Use o último ou espere um pouco.', 429);
+        const codigo = d.codigo ? limpaCodigo(d.codigo) : null; if (d.codigo && !(codigo && (await g.get('lic:' + codigo)))) return erro('Não achei esse código de VIP.');
+        const ref = crypto.randomUUID(), p = await this.mp('/v1/payments', { method: 'POST', headers: { 'X-Idempotency-Key': ref }, body: JSON.stringify({ transaction_amount: PRECO, description: `Rota do Farm VIP, ${DIAS} dias`, payment_method_id: 'pix', external_reference: ref, payer: { email }, date_of_expiration: new Date(Date.now() + 36e5).toISOString().replace('Z', '+00:00') }) }), t = p.point_of_interaction?.transaction_data;
+        if (!p.id || !t?.qr_code) throw new Error('mp'); await g.put('pg:' + ref, { mp: String(p.id), m: d.m, email, codigo, h: Date.now(), st: 'esperando' }); return json({ id: ref, copia: t.qr_code, ate: Date.now() + 36e5, preco: PRECO });
+      }
+      if (q === 'estado') {
+        const k = 'pg:' + String(d.id).slice(0, 40), pg = await g.get(k); if (!pg || pg.m !== d.m) return erro('Não achei esse pagamento.', 404);
+        if (pg.st !== 'pago') { const p = await this.mp('/v1/payments/' + pg.mp); if (p.status !== 'approved') return json({ st: ['cancelled', 'rejected', 'expired'].includes(p.status) ? 'vencido' : 'esperando' }); if (p.external_reference !== d.id || !(p.transaction_amount >= PRECO - 0.001) || (p.currency_id && p.currency_id !== 'BRL')) return erro('O pagamento não confere.'); await this.credita(k, pg); }
+        const c = (await g.get(k)).codigo; return json({ st: 'pago', ...(await this.entra(c, d.m)) });
+      }
+      if (q === 'entra' || q === 'renova') {
+        const c = limpaCodigo(d.codigo); if (!c || (q === 'entra' && this.freio('e' + ip, 20))) return erro('Não achei esse código.', 404); const l = await g.get('lic:' + c); if (!l) return erro('Não achei esse código.', 404);
+        // Dinheiro devolvido encerra a licença: confere o último pagamento uma vez por dia.
+        if (q === 'renova' && l.ate > Date.now() && l.ult && this.aberto() && Date.now() - (l.viu || 0) > DIA * 0.9) { const p = await this.mp('/v1/payments/' + l.ult.mp).catch(() => null); l.viu = Date.now(); if (p && ['refunded', 'charged_back', 'cancelled'].includes(p.status)) { l.ate = Math.max(Date.now(), l.ate - DIAS * DIA); l.ult = null; if (l.ate - Date.now() < 1000) l.ate = Date.now(); } await g.put('lic:' + c, l); }
+        const r = await this.entra(c, d.m, q === 'entra'); return r.erro ? erro(r.erro, 403) : json(r);
+      }
+    } catch (e) { return erro(e.message === 'mp' ? 'O Mercado Pago não respondeu. Tente de novo em um minuto.' : 'Algo deu errado aqui. Tente de novo.', 502); }
+    return erro('Nada aqui.', 404);
+  }
+  // Soma 30 dias uma única vez por pagamento. Renovar antes de acabar não perde os dias que restam.
+  async credita(k, pg) {
+    const g = this.ctx.storage; await g.transaction(async (t) => { const p = await t.get(k); if (p.st === 'pago') return; const c = p.codigo || `ROTA-${sorteia(4)}-${sorteia(4)}-${sorteia(4)}`, l = (await t.get('lic:' + c)) || { ate: 0, maq: [], trocas: [], email: p.email, desde: Date.now() }; l.ate = Math.max(Date.now(), l.ate) + DIAS * DIA; l.ult = { mp: p.mp, h: Date.now() }; await t.put('lic:' + c, l); await t.put(k, { ...p, st: 'pago', codigo: c, pagoEm: Date.now() }); });
+  }
+  // Vale em 2 computadores. Um terceiro toma o lugar do mais antigo, até 4 trocas por mês.
+  async entra(c, m, novo = true) {
+    const g = this.ctx.storage, l = await g.get('lic:' + c);
+    if (!l.maq.includes(m)) { if (!novo) return { erro: 'Esse código está em uso em outros computadores.' }; if (l.maq.length >= MAQUINAS) { l.trocas = (l.trocas || []).filter((h) => h > Date.now() - 30 * DIA); if (l.trocas.length >= 4) return { erro: 'Esse código já trocou de computador vezes demais este mês.' }; l.trocas.push(Date.now()); l.maq.shift(); } l.maq.push(m); await g.put('lic:' + c, l); }
+    return { codigo: c, ate: l.ate, token: await this.assina({ k: 'vip', c, m, ate: l.ate }) };
+  }
+}

@@ -4,9 +4,15 @@ compatibility_date = "2026-07-01"
 [[durable_objects.bindings]]
 name = "SALA"
 class_name = "Sala"
+[[durable_objects.bindings]]
+name = "CAIXA"
+class_name = "Caixa"
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["Sala"]
+[[migrations]]
+tag = "v2"
+new_sqlite_classes = ["Caixa"]
 # Sem registro de acessos: a ponte não precisa saber quem passou.
 [observability]
 enabled = false
