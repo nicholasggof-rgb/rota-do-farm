@@ -1,7 +1,7 @@
 // Caixa do VIP: cria o Pix ou a página de cartão do Mercado Pago, confere se foi pago e assina a licença. Um lugar só, para nada ser contado duas vezes.
-// O token do Mercado Pago fica no cofre da Cloudflare (MP_TOKEN). Sem ele as vendas ficam fechadas e o VIP segue em teste aberto.
+// O token do Mercado Pago fica no cofre da Cloudflare (MP_TOKEN). Sem ele as vendas ficam fechadas.
 import { DurableObject } from 'cloudflare:workers';
-export const PRECO = 7.99, DIAS = 30, TESTE = 7, MAQUINAS = 2;
+export const PRECO = 7.99, DIAS = 30;
 const SITE = 'https://nicholasggof-rgb.github.io/rota-do-farm/', DIA = 864e5, b64 = (u) => btoa(String.fromCharCode(...new Uint8Array(u))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''), txt = new TextEncoder();
 const json = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } }), erro = (t, s = 400) => json({ erro: t }, s);
 const LETRAS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', sorteia = (n) => [...crypto.getRandomValues(new Uint8Array(n))].map((x) => LETRAS[x % 32]).join('');
@@ -23,14 +23,12 @@ export class Caixa extends DurableObject {
   }
   async fetch(req) {
     const u = new URL(req.url), q = u.pathname.slice(5), g = this.ctx.storage, ip = req.headers.get('CF-Connecting-IP') || '-';
-    if (q === 'plano') { const r = json({ aberto: this.aberto(), preco: PRECO, dias: DIAS, teste: TESTE }); r.headers.set('access-control-allow-origin', '*'); return r; }
+    if (q === 'plano') { const r = json({ aberto: this.aberto(), preco: PRECO, dias: DIAS, teste: 0 }); r.headers.set('access-control-allow-origin', '*'); return r; }
     if (q === 'chave') return json({ x: (await this.chave()).pub });
     if (req.method !== 'POST' || Number(req.headers.get('content-length') || 0) > 2000) return erro('Pedido inválido.'); const d = await req.json().catch(() => null);
     if (!d || !/^[0-9a-f]{32}$/.test(d.m || '')) return erro('Pedido inválido.'); if (this.freio('i' + ip, 400) || this.freio('m' + d.m, 400)) return erro('Muitos pedidos. Tente de novo daqui a pouco.', 429);
     try {
-      if (q === 'teste') { // 7 dias, uma vez por computador
-        let t = await g.get('teste:' + d.m); if (!t) { if (this.freio('t' + ip, 8)) return erro('Muitos testes desta internet. Tente mais tarde.', 429); t = { ate: Date.now() + TESTE * DIA }; await g.put('teste:' + d.m, t); } return json({ token: await this.assina({ k: 'teste', m: d.m, ate: t.ate }), ate: t.ate });
-      }
+      if (q === 'teste') return erro('O VIP não tem teste grátis. Assine na aba VIP.');
       if (q === 'pix') {
         if (!this.aberto()) return erro('As vendas ainda não abriram.'); const email = String(d.email || '').trim().toLowerCase(); if (!/^[^\s@]{1,64}@[^\s@]{1,190}\.[a-z]{2,}$/.test(email)) return erro('Confira o e-mail.'); if (this.freio('p' + d.m, 12) || this.freio('q' + ip, 20)) return erro('Muitos códigos Pix gerados. Use o último ou espere um pouco.', 429);
         const codigo = d.codigo ? limpaCodigo(d.codigo) : null; if (d.codigo && !(codigo && (await g.get('lic:' + codigo)))) return erro('Não achei esse código de VIP.');
@@ -64,10 +62,10 @@ export class Caixa extends DurableObject {
   async credita(k, pg) {
     const g = this.ctx.storage; await g.transaction(async (t) => { const p = await t.get(k); if (p.st === 'pago') return; const c = p.codigo || `ROTA-${sorteia(4)}-${sorteia(4)}-${sorteia(4)}`, l = (await t.get('lic:' + c)) || { ate: 0, maq: [], trocas: [], email: p.email, desde: Date.now() }; l.ate = Math.max(Date.now(), l.ate) + DIAS * DIA; l.ult = { mp: p.mp, h: Date.now() }; await t.put('lic:' + c, l); await t.put(k, { ...p, st: 'pago', codigo: c, pagoEm: Date.now() }); });
   }
-  // Vale em 2 computadores. Um terceiro toma o lugar do mais antigo, até 4 trocas por mês.
+  // Vale em um computador por vez. Usar o código em outro desliga o anterior, até 2 trocas a cada 30 dias.
   async entra(c, m, novo = true) {
     const g = this.ctx.storage, l = await g.get('lic:' + c);
-    if (!l.maq.includes(m)) { if (!novo) return { erro: 'Esse código está em uso em outros computadores.' }; if (l.maq.length >= MAQUINAS) { l.trocas = (l.trocas || []).filter((h) => h > Date.now() - 30 * DIA); if (l.trocas.length >= 4) return { erro: 'Esse código já trocou de computador vezes demais este mês.' }; l.trocas.push(Date.now()); l.maq.shift(); } l.maq.push(m); await g.put('lic:' + c, l); }
+    if (!l.maq.includes(m)) { if (!novo) return { erro: 'Esse código está em uso em outro computador.' }; if (l.maq.length) { l.trocas = (l.trocas || []).filter((h) => h > Date.now() - 30 * DIA); if (l.trocas.length >= 2) return { erro: 'Esse código já trocou de computador 2 vezes nos últimos 30 dias. Cada VIP vale em um computador.' }; l.trocas.push(Date.now()); l.maq = []; } l.maq.push(m); await g.put('lic:' + c, l); }
     return { codigo: c, ate: l.ate, token: await this.assina({ k: 'vip', c, m, ate: l.ate }) };
   }
 }
