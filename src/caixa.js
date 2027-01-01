@@ -45,7 +45,7 @@ export class Caixa extends DurableObject {
         const k = 'pg:' + String(d.id).slice(0, 40), pg = await g.get(k); if (!pg || pg.m !== d.m) return erro('Não achei esse pagamento.', 404);
         if (pg.st !== 'pago') {
           // No cartão a pessoa pode tentar mais de uma vez: vale a tentativa aprovada, senão a mais nova.
-          let p; if (pg.tipo === 'cartao') { const r = await this.mp(`/v1/payments/search?sort=date_created&criteria=desc&external_reference=${d.id}`), l = (Array.isArray(r) ? r[0]?.results : r.results) || []; p = l.find((x) => x.status === 'approved') || l[0]; if (!p) return json({ st: 'esperando' }); if (p.status !== 'approved') return json({ st: ['in_process', 'pending', 'authorized'].includes(p.status) ? 'analise' : 'recusado' }); pg.mp = String(p.id); await g.put(k, pg); } else p = await this.mp('/v1/payments/' + pg.mp);
+          let p; if (pg.tipo === 'cartao') { const r = await this.mp(`/v1/payments/search?sort=date_created&criteria=desc&external_reference=${d.id}`), l = (Array.isArray(r) ? r[0]?.results : r.results) || []; p = l.find((x) => x.status === 'approved') || l[0]; if (!p) return json({ st: 'esperando' }); if (p.status !== 'approved') return json({ st: ['in_process', 'pending', 'authorized'].includes(p.status) ? 'analise' : 'recusado' }); pg.mp = String(p.id); } else p = await this.mp('/v1/payments/' + pg.mp);
           if (p.status !== 'approved') return json({ st: ['cancelled', 'rejected', 'expired'].includes(p.status) ? 'vencido' : 'esperando' }); if (p.external_reference !== d.id || !(Number(p.transaction_amount) >= PRECO - 0.001) || (p.currency_id && p.currency_id !== 'BRL')) return erro('O pagamento não confere.'); await this.credita(k, pg); }
         const c = (await g.get(k)).codigo; return json({ st: 'pago', ...(await this.entra(c, d.m)) });
       }
@@ -60,7 +60,7 @@ export class Caixa extends DurableObject {
   }
   // Soma 30 dias uma única vez por pagamento. Renovar antes de acabar não perde os dias que restam.
   async credita(k, pg) {
-    const g = this.ctx.storage; await g.transaction(async (t) => { const p = await t.get(k); if (p.st === 'pago') return; const c = p.codigo || `ROTA-${sorteia(4)}-${sorteia(4)}-${sorteia(4)}`, l = (await t.get('lic:' + c)) || { ate: 0, maq: [], trocas: [], email: p.email, desde: Date.now() }; l.ate = Math.max(Date.now(), l.ate) + DIAS * DIA; l.ult = { mp: p.mp, h: Date.now() }; await t.put('lic:' + c, l); await t.put(k, { ...p, st: 'pago', codigo: c, pagoEm: Date.now() }); });
+    const g = this.ctx.storage; await g.transaction(async (t) => { const p = { ...(await t.get(k)), mp: pg.mp }; if (p.st === 'pago') return; const c = p.codigo || `ROTA-${sorteia(4)}-${sorteia(4)}-${sorteia(4)}`, l = (await t.get('lic:' + c)) || { ate: 0, maq: [], trocas: [], email: p.email, desde: Date.now() }; l.ate = Math.max(Date.now(), l.ate) + DIAS * DIA; l.ult = { mp: p.mp, h: Date.now() }; await t.put('lic:' + c, l); await t.put(k, { ...p, st: 'pago', codigo: c, pagoEm: Date.now() }); });
   }
   // Vale em um computador por vez. Usar o código em outro desliga o anterior, até 2 trocas a cada 30 dias.
   async entra(c, m, novo = true) {
