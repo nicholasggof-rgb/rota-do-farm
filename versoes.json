@@ -1,19 +1,31 @@
 {
  "baixar": {
-  "v": "0.10.0",
+  "v": "0.11.0",
   "mb": 105,
-  "sha": "2ec48424e050f608c1d2fdc110c375b6c84ea090471cb68db91e4236db66a689",
-  "zip": "22d22ba1c76b6645585535352a1df78634a84c4b664e3ab2ca51e76e22a65ec6",
-  "bytes": 104877608,
+  "sha": "23b140c988ba1945f222d29fa16c1cea9decdc9bbbec2966421a4c6b55e77e96",
+  "zip": "9c0fa900461147f56cbeaf52ebee36aab47b3e97b8e7b9496644598bd24b9f7f",
+  "bytes": 104685420,
   "partes": [
-   "i/p0.bin?v=22d22ba1c7",
-   "i/p1.bin?v=22d22ba1c7",
-   "i/p2.bin?v=22d22ba1c7",
-   "i/p3.bin?v=22d22ba1c7"
+   "i/p0.bin?v=9c0fa90046",
+   "i/p1.bin?v=9c0fa90046",
+   "i/p2.bin?v=9c0fa90046",
+   "i/p3.bin?v=9c0fa90046"
   ],
   "url": null
  },
  "versoes": [
+  [
+   "0.11",
+   "01/01/2027",
+   [
+    "VIP: rota guiada até a sua meta, prazos, tarefas do dia, diário de caças e “Vou dormir”",
+    "VIP no celular: tela ao vivo, avisos do seu jeito e conta que volta sozinha para o computador",
+    "Aviso quando o computador fica fora do ar",
+    "Visual novo no programa, no celular e no site",
+    "Menus mais limpos, sem as funções pouco usadas",
+    "Site novo, com página de ferramentas"
+   ]
+  ],
   [
    "0.10",
    "01/01/2027",
