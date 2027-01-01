@@ -1,0 +1,63 @@
+{
+ "baixar": {
+  "v": "0.7.0",
+  "mb": 105,
+  "sha": "c4a711cb8ac46ee2869259cd0aba1f7abc8710b6b79b73b5a112685483421ae9",
+  "zip": "b6430a3e8ee6e8f091821715835c45381b3fdc8036569d5ca5c12a1850721575",
+  "bytes": 104802824,
+  "partes": [
+   "i/p0.bin",
+   "i/p1.bin",
+   "i/p2.bin",
+   "i/p3.bin"
+  ],
+  "url": null
+ },
+ "versoes": [
+  [
+   "0.7",
+   "31/12/2026",
+   [
+    "Aba Lives: Twitch e Kick com o saldo de pontos de cada conta",
+    "Simulador com o limite do nível do treinador",
+    "Menu mais compacto"
+   ]
+  ],
+  [
+   "0.6",
+   "31/12/2026",
+   [
+    "Menu do jogo em uma linha, mesmo com quatro contas na tela",
+    "Descanso automático quando ninguém usa o computador",
+    "Gráficos de processador e memória",
+    "Janelinha por cima de outros programas"
+   ]
+  ],
+  [
+   "0.5",
+   "31/12/2026",
+   [
+    "Calculadora refeita, lendo bônus e ritmo do farm",
+    "Modo PC fraco: uma conta ao vivo e as outras em foto",
+    "Temas valendo em todas as telas"
+   ]
+  ],
+  [
+   "0.4",
+   "31/12/2026",
+   [
+    "Painel do dia, metas, lembretes, anotações e histórico",
+    "Oito temas, atalhos de teclado e senha para travar a tela",
+    "Ícone ao lado do relógio e horário de silêncio"
+   ]
+  ],
+  [
+   "0.3",
+   "31/12/2026",
+   [
+    "Contas sempre em quadros largos, nunca em tiras",
+    "Escolha de conta por clique, modo noturno e econômico"
+   ]
+  ]
+ ]
+}
