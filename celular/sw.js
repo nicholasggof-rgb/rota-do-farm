@@ -1,0 +1,8 @@
+'use strict';
+const V = 'rota-12d957918b', BASE = ['./', 'app.css', 'app.js', 'cofre.js', 'exemplo.js', '../criaturas.js', 'icone-192.png', 'rubik-latin-400-normal.woff2', 'rubik-latin-600-normal.woff2', 'jersey-15-latin-400-normal.woff2'];
+self.addEventListener('install', (e) => e.waitUntil(caches.open(V).then((c) => c.addAll(BASE)).then(() => self.skipWaiting())));
+self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((l) => Promise.all(l.filter((k) => k.startsWith('rota-') && k !== V).map((k) => caches.delete(k)))).then(() => self.clients.claim())));
+// Primeiro a rede, para nunca ficar em versão velha. Sem internet, abre o que já tem.
+self.addEventListener('fetch', (e) => { const u = new URL(e.request.url); if (e.request.method !== 'GET' || u.origin !== location.origin) return; e.respondWith(fetch(e.request).then((r) => { if (r.ok) { const c = r.clone(); caches.open(V).then((x) => x.put(e.request, c)); } return r; }).catch(() => caches.match(e.request, { ignoreSearch: true }).then((r) => r || (e.request.mode === 'navigate' ? caches.match('./') : Response.error())))); });
+self.addEventListener('push', (e) => { let d = {}; try { d = e.data.json(); } catch {} e.waitUntil(self.registration.showNotification(d.t || 'Rota do Farm', { body: d.x || 'Há uma novidade nas suas contas.', icon: 'icone-192.png', badge: 'selo.png', tag: d.g || undefined, renotify: !!d.g })); });
+self.addEventListener('notificationclick', (e) => { e.notification.close(); e.waitUntil(self.clients.matchAll({ type: 'window' }).then((l) => (l[0] ? l[0].focus() : self.clients.openWindow('./')))); });
