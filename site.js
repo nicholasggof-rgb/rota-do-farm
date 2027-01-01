@@ -25,7 +25,7 @@ document.documentElement.classList.add('js');for(const i of document.querySelect
 }
 // Download em partes, conferido antes de salvar.
 let B=null;const di=x=>$('est').textContent=x;
-fetch('versoes.json?v=238b5cabb0').then(r=>r.json()).then(j=>{B=j.baixar;$('ver').textContent=B.v;$('tam').textContent=B.mb+' MB';$('sha').textContent=B.sha}).catch(()=>di('Não consegui ler a versão. Recarregue a página.'));
+fetch('versoes.json?v=168276f2c0').then(r=>r.json()).then(j=>{B=j.baixar;$('ver').textContent=B.v;$('tam').textContent=B.mb+' MB';$('sha').textContent=B.sha}).catch(()=>di('Não consegui ler a versão. Recarregue a página.'));
 if(/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent))$('sis').textContent='O programa é para Windows. Abra este site no computador para baixar.';
 $('dl').onclick=async()=>{
   if(!B)return;const b=$('dl');b.disabled=true;

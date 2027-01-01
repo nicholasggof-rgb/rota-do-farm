@@ -1,19 +1,29 @@
 {
  "baixar": {
-  "v": "0.13.1",
+  "v": "0.14.0",
   "mb": 105,
-  "sha": "c2bc53b539745e7f77b3c4dc19b38c760fcbee27f35f6fe1f805581ec97db15a",
-  "zip": "abe6235d1cc2f17c84be4c21b914a87c1200f61603878d3a1368c6b45953ad0e",
-  "bytes": 104684763,
+  "sha": "d60886954dca76e0afef5a5cb45efd66710c4fbf74920b59e0433a8f9953af8a",
+  "zip": "ddc61ce213be9d3a24362e64c6fdc4713588e4d7621bb450bc04155be81e08f1",
+  "bytes": 104686725,
   "partes": [
-   "i/p0.bin?v=abe6235d1c",
-   "i/p1.bin?v=abe6235d1c",
-   "i/p2.bin?v=abe6235d1c",
-   "i/p3.bin?v=abe6235d1c"
+   "i/p0.bin?v=ddc61ce213",
+   "i/p1.bin?v=ddc61ce213",
+   "i/p2.bin?v=ddc61ce213",
+   "i/p3.bin?v=ddc61ce213"
   ],
   "url": null
  },
  "versoes": [
+  [
+   "0.14",
+   "01/01/2027",
+   [
+    "Aba Desempenho, grátis: o programa testa o seu PC, dá uma nota de 0 a 100 e escolhe o nível de desenho sozinho",
+    "Níveis Leve e Mínimo: os enfeites animados param, e a tela em que ninguém mexe vira uma imagem. O farm segue igual",
+    "Medir o ganho: compare o gasto do programa antes e depois, no seu próprio PC",
+    "Em PC fraco, as contas abrem uma por vez ao ligar"
+   ]
+  ],
   [
    "0.13.1",
    "01/01/2027",
