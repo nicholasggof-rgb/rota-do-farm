@@ -1,5 +1,5 @@
 'use strict';
-const PONTE = 'wss://rota-ponte.invalid', $ = (i) => document.getElementById(i);
+const PONTE = 'wss://rota-ponte.nicholasggof.workers.dev', $ = (i) => document.getElementById(i);
 const el = (t, a = {}, ...f) => { const n = document.createElement(t); for (const [k, v] of Object.entries(a)) { if (v == null || v === false) continue; if (k === 'on') n.addEventListener('click', v); else if (k === 'w') n.style.width = v; else if (k === 'al') n.style.height = v; else n.setAttribute(k, v === true ? '' : v); } n.append(...f.flat(9).filter((x) => x != null && x !== false)); return n; };
 const nf = (n, c = 0) => Number(n).toLocaleString('pt-BR', { maximumFractionDigits: c }), num = (v) => (Number.isFinite(v) ? v : 0);
 const curto = (v) => { const a = Math.abs(v); return a >= 1e9 ? nf(v / 1e9, 2) + ' bi' : a >= 1e6 ? nf(v / 1e6, a < 1e7 ? 1 : 0) + ' mi' : a >= 1e3 ? nf(v / 1e3) + ' mil' : nf(v); };
