@@ -25,7 +25,7 @@ document.documentElement.classList.add('js');for(const i of document.querySelect
 }
 // Download em partes, conferido antes de salvar.
 let B=null;const di=x=>$('est').textContent=x;
-fetch('versoes.json?v=168276f2c0').then(r=>r.json()).then(j=>{B=j.baixar;$('ver').textContent=B.v;$('tam').textContent=B.mb+' MB';$('sha').textContent=B.sha}).catch(()=>di('Não consegui ler a versão. Recarregue a página.'));
+fetch('versoes.json?v=e6e8477e4d').then(r=>r.json()).then(j=>{B=j.baixar;$('ver').textContent=B.v;$('tam').textContent=B.mb+' MB';$('sha').textContent=B.sha}).catch(()=>di('Não consegui ler a versão. Recarregue a página.'));
 if(/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent))$('sis').textContent='O programa é para Windows. Abra este site no computador para baixar.';
 $('dl').onclick=async()=>{
   if(!B)return;const b=$('dl');b.disabled=true;
@@ -36,4 +36,9 @@ $('dl').onclick=async()=>{
     const a=document.createElement('a');a.href=URL.createObjectURL(z);a.download=`Rota-do-Farm-${B.v}.zip`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000);di('Pronto. Abra o zip e dê dois cliques no instalador.');
   }catch(e){di('O download falhou no meio. Tente de novo.')}finally{b.disabled=false;$('pr').hidden=true}
 };
+}
+// Veio pelo link de um criador: lembra o código na parte do preço, para a pessoa usar ao assinar.
+{
+  let c=(new URLSearchParams(location.search).get('c')||'').toUpperCase();try{if(/^[A-Z0-9]{3,16}$/.test(c))localStorage.setItem('criador',c);else c=localStorage.getItem('criador')||''}catch{}
+  if(/^[A-Z0-9]{3,16}$/.test(c)){const d=document.createElement('div'),p=document.createElement('p'),b=document.createElement('b'),k=document.createElement('button');d.className='vei';b.textContent=c;p.append('Ao assinar, use o código ',b,' e apoie quem indicou.');k.className='bt';k.type='button';k.textContent='Copiar código';k.onclick=()=>navigator.clipboard.writeText(c).then(()=>{k.textContent='Copiado';setTimeout(()=>k.textContent='Copiar código',2000)},()=>{});d.append(p,k);document.querySelector('.pl').after(d)}
 }

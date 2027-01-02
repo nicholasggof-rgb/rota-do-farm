@@ -1,19 +1,26 @@
 {
  "baixar": {
-  "v": "0.14.0",
+  "v": "0.15.0",
   "mb": 105,
-  "sha": "d60886954dca76e0afef5a5cb45efd66710c4fbf74920b59e0433a8f9953af8a",
-  "zip": "ddc61ce213be9d3a24362e64c6fdc4713588e4d7621bb450bc04155be81e08f1",
-  "bytes": 104686725,
+  "sha": "8d86db2677aabd71ccb6776e68d509c18af25f2cab96900afb16da5469e00938",
+  "zip": "0a4b232cbeb44496a7254eb63ac5709d1bd6537943a52d9d8d9b47b606af3c20",
+  "bytes": 104776756,
   "partes": [
-   "i/p0.bin?v=ddc61ce213",
-   "i/p1.bin?v=ddc61ce213",
-   "i/p2.bin?v=ddc61ce213",
-   "i/p3.bin?v=ddc61ce213"
+   "i/p0.bin?v=0a4b232cbe",
+   "i/p1.bin?v=0a4b232cbe",
+   "i/p2.bin?v=0a4b232cbe",
+   "i/p3.bin?v=0a4b232cbe"
   ],
   "url": null
  },
  "versoes": [
+  [
+   "0.15",
+   "02/01/2027",
+   [
+    "Código de quem indicou: ao assinar o VIP, você pode apoiar o criador que mostrou o programa. O preço é o mesmo"
+   ]
+  ],
   [
    "0.14",
    "01/01/2027",
